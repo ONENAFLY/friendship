@@ -8,6 +8,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&family=Sriracha&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    
     <style>
         :root {
             --sky-light: #e8f4fc;
@@ -19,150 +22,80 @@
             --ink-blue: #1a4a6e;
             --ink-dark: #0d2d42;
             --accent-coral: #e8a87c;
-            --accent-gold: #d4a574;
-            
-            /* Aurora colors */
-            --aurora-green: #2dd4bf;
-            --aurora-blue: #38bdf8;
             --aurora-teal: #14b8a6;
+            --aurora-blue: #38bdf8;
             --aurora-cyan: #22d3ee;
-            --night-deep: #0a1628;
-            --night-mid: #162032;
-            
-            /* Result colors */
             --correct-green: #10b981;
             --wrong-red: #ef4444;
         }
 
-        * {
-            font-family: 'Kanit', sans-serif;
-        }
+        * { font-family: 'Kanit', sans-serif; }
+        .font-handwrite { font-family: 'Sriracha', cursive; }
+        body { min-height: 100vh; }
 
-        .font-handwrite {
-            font-family: 'Sriracha', cursive;
-        }
-
-        body {
-            min-height: 100vh;
-        }
-
-        /* ====== NIGHT SKY WITH AURORA ====== */
         .night-sky {
-            background: linear-gradient(
-                180deg,
-                #050d1a 0%,
-                #0a1628 20%,
-                #122035 40%,
-                #1a2d4a 60%,
-                #0f1f35 80%,
-                #050d1a 100%
-            );
+            background: linear-gradient(180deg, #050d1a 0%, #0a1628 20%, #122035 40%, #1a2d4a 60%, #0f1f35 80%, #050d1a 100%);
             position: relative;
             overflow: hidden;
         }
 
         .aurora-container {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 70%;
+            top: 0; left: 0;
+            width: 100%; height: 70%;
             overflow: hidden;
             pointer-events: none;
         }
 
-        .aurora {
-            position: absolute;
-            width: 200%;
-            height: 100%;
-            top: 0;
-            left: -50%;
-        }
-
         .aurora-wave {
             position: absolute;
-            width: 100%;
-            height: 60%;
+            width: 100%; height: 60%;
             border-radius: 50% 50% 0 0;
             filter: blur(60px);
             opacity: 0.6;
         }
 
         .aurora-wave-1 {
-            background: linear-gradient(
-                180deg,
-                rgba(45, 212, 191, 0.4) 0%,
-                rgba(56, 189, 248, 0.3) 30%,
-                rgba(20, 184, 166, 0.2) 60%,
-                transparent 100%
-            );
-            top: 5%;
-            left: -10%;
-            width: 120%;
-            height: 50%;
+            background: linear-gradient(180deg, rgba(45, 212, 191, 0.4) 0%, rgba(56, 189, 248, 0.3) 30%, rgba(20, 184, 166, 0.2) 60%, transparent 100%);
+            top: 5%; left: -10%;
+            width: 120%; height: 50%;
             animation: auroraFlow1 25s ease-in-out infinite;
             transform-origin: center top;
         }
 
         .aurora-wave-2 {
-            background: linear-gradient(
-                180deg,
-                rgba(34, 211, 238, 0.35) 0%,
-                rgba(45, 212, 191, 0.25) 40%,
-                rgba(56, 189, 248, 0.15) 70%,
-                transparent 100%
-            );
-            top: 8%;
-            left: 10%;
-            width: 100%;
-            height: 45%;
+            background: linear-gradient(180deg, rgba(34, 211, 238, 0.35) 0%, rgba(45, 212, 191, 0.25) 40%, transparent 100%);
+            top: 8%; left: 10%;
+            width: 100%; height: 45%;
             animation: auroraFlow2 30s ease-in-out infinite;
             animation-delay: -5s;
-            transform-origin: center top;
         }
 
         .aurora-wave-3 {
-            background: linear-gradient(
-                180deg,
-                rgba(20, 184, 166, 0.3) 0%,
-                rgba(34, 211, 238, 0.2) 50%,
-                transparent 100%
-            );
-            top: 3%;
-            left: 30%;
-            width: 80%;
-            height: 40%;
+            background: linear-gradient(180deg, rgba(20, 184, 166, 0.3) 0%, transparent 100%);
+            top: 3%; left: 30%;
+            width: 80%; height: 40%;
             animation: auroraFlow3 35s ease-in-out infinite;
             animation-delay: -10s;
-            transform-origin: center top;
         }
 
         .aurora-curtain {
             position: absolute;
-            width: 4px;
-            height: 45%;
+            width: 4px; height: 45%;
             top: 5%;
-            background: linear-gradient(
-                180deg,
-                rgba(45, 212, 191, 0.6) 0%,
-                rgba(56, 189, 248, 0.4) 50%,
-                transparent 100%
-            );
+            background: linear-gradient(180deg, rgba(45, 212, 191, 0.6) 0%, transparent 100%);
             filter: blur(8px);
             animation: curtainSway 8s ease-in-out infinite;
         }
 
         @keyframes auroraFlow1 {
             0%, 100% { transform: translateX(0) scaleY(1) skewX(0deg); opacity: 0.5; }
-            25% { transform: translateX(5%) scaleY(1.1) skewX(3deg); opacity: 0.7; }
-            50% { transform: translateX(-3%) scaleY(0.9) skewX(-2deg); opacity: 0.4; }
-            75% { transform: translateX(2%) scaleY(1.05) skewX(1deg); opacity: 0.6; }
+            50% { transform: translateX(5%) scaleY(1.1) skewX(3deg); opacity: 0.7; }
         }
 
         @keyframes auroraFlow2 {
-            0%, 100% { transform: translateX(0) scaleY(1) skewX(0deg); opacity: 0.6; }
-            33% { transform: translateX(-8%) scaleY(1.15) skewX(-4deg); opacity: 0.4; }
-            66% { transform: translateX(5%) scaleY(0.85) skewX(2deg); opacity: 0.7; }
+            0%, 100% { transform: translateX(0) scaleY(1); opacity: 0.6; }
+            50% { transform: translateX(-5%) scaleY(1.1); opacity: 0.4; }
         }
 
         @keyframes auroraFlow3 {
@@ -177,22 +110,15 @@
 
         .stars-container {
             position: absolute;
-            width: 100%;
-            height: 100%;
-            top: 0;
-            left: 0;
+            width: 100%; height: 100%;
+            top: 0; left: 0;
             pointer-events: none;
         }
 
-        .star {
-            position: absolute;
-            background: white;
-            border-radius: 50%;
-        }
-
+        .star { position: absolute; background: white; border-radius: 50%; }
         .star-tiny { width: 1px; height: 1px; opacity: 0.6; }
         .star-small { width: 2px; height: 2px; opacity: 0.8; animation: twinkle 3s ease-in-out infinite; }
-        .star-medium { width: 3px; height: 3px; opacity: 0.9; box-shadow: 0 0 6px 1px rgba(255, 255, 255, 0.5); animation: twinkle 2s ease-in-out infinite; }
+        .star-medium { width: 3px; height: 3px; opacity: 0.9; box-shadow: 0 0 6px 1px rgba(255,255,255,0.5); animation: twinkle 2s ease-in-out infinite; }
 
         @keyframes twinkle {
             0%, 100% { opacity: 0.4; transform: scale(1); }
@@ -201,8 +127,7 @@
 
         .shooting-star {
             position: absolute;
-            width: 100px;
-            height: 1px;
+            width: 100px; height: 1px;
             background: linear-gradient(90deg, white, transparent);
             opacity: 0;
             animation: shoot 6s ease-in-out infinite;
@@ -218,7 +143,7 @@
         .paper-bg {
             background: var(--paper);
             background-image: repeating-linear-gradient(transparent, transparent 31px, var(--paper-line) 31px, var(--paper-line) 32px);
-            box-shadow: 0 2px 8px rgba(45, 106, 159, 0.15), 0 8px 32px rgba(45, 106, 159, 0.1), inset 0 0 80px rgba(232, 244, 252, 0.5);
+            box-shadow: 0 2px 8px rgba(45,106,159,0.15), 0 8px 32px rgba(45,106,159,0.1);
         }
 
         .notebook-border {
@@ -229,9 +154,7 @@
         .notebook-border::before {
             content: '';
             position: absolute;
-            left: 12px;
-            top: 0;
-            bottom: 0;
+            left: 12px; top: 0; bottom: 0;
             width: 2px;
             background: var(--sky-medium);
         }
@@ -241,9 +164,7 @@
         .spiral-binding::before {
             content: '';
             position: absolute;
-            left: 0;
-            top: 0;
-            bottom: 0;
+            left: 0; top: 0; bottom: 0;
             width: 40px;
             background: repeating-linear-gradient(180deg, transparent 0px, transparent 18px, var(--sky-deep) 18px, var(--sky-deep) 22px, transparent 22px, transparent 40px);
             opacity: 0.3;
@@ -252,8 +173,7 @@
 
         .cloud-container {
             position: absolute;
-            width: 100%;
-            height: 100%;
+            width: 100%; height: 100%;
             overflow: hidden;
             pointer-events: none;
         }
@@ -285,45 +205,21 @@
         .cloud-3::before { width: 45px; height: 45px; top: -22px; left: 15px; }
         .cloud-3::after { width: 55px; height: 55px; top: -30px; left: 45px; }
 
-        .cloud-4 { width: 180px; height: 55px; top: 55%; animation: floatCloud4 70s linear infinite; animation-delay: -10s; }
-        .cloud-4::before { width: 70px; height: 70px; top: -35px; left: 25px; }
-        .cloud-4::after { width: 90px; height: 90px; top: -45px; left: 70px; }
-
-        .cloud-5 { width: 100px; height: 30px; top: 42%; opacity: 0.5; animation: floatCloud5 100s linear infinite; animation-delay: -60s; }
-        .cloud-5::before { width: 35px; height: 35px; top: -18px; left: 10px; }
-        .cloud-5::after { width: 45px; height: 45px; top: -25px; left: 35px; }
-
         @keyframes floatCloud1 {
             0% { left: -250px; transform: translateY(0); }
-            25% { transform: translateY(-8px); }
-            50% { transform: translateY(5px); }
-            75% { transform: translateY(-5px); }
+            50% { transform: translateY(10px); }
             100% { left: 110%; transform: translateY(0); }
         }
 
         @keyframes floatCloud2 {
             0% { left: -220px; transform: translateY(0); }
-            33% { transform: translateY(10px); }
-            66% { transform: translateY(-10px); }
+            50% { transform: translateY(-10px); }
             100% { left: 110%; transform: translateY(0); }
         }
 
         @keyframes floatCloud3 {
             0% { left: -180px; transform: translateY(0); }
             50% { transform: translateY(-6px); }
-            100% { left: 110%; transform: translateY(0); }
-        }
-
-        @keyframes floatCloud4 {
-            0% { left: -240px; transform: translateY(0); }
-            40% { transform: translateY(8px); }
-            80% { transform: translateY(-6px); }
-            100% { left: 110%; transform: translateY(0); }
-        }
-
-        @keyframes floatCloud5 {
-            0% { left: -160px; transform: translateY(0); }
-            60% { transform: translateY(-4px); }
             100% { left: 110%; transform: translateY(0); }
         }
 
@@ -346,13 +242,13 @@
             padding: 12px 32px;
             border-radius: 25px;
             font-weight: 500;
-            box-shadow: 0 4px 15px rgba(45, 106, 159, 0.3);
+            box-shadow: 0 4px 15px rgba(45,106,159,0.3);
             transition: all 0.3s ease;
             border: none;
             cursor: pointer;
         }
 
-        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(45, 106, 159, 0.4); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(45,106,159,0.4); }
 
         .btn-aurora {
             background: linear-gradient(135deg, var(--aurora-teal) 0%, var(--aurora-blue) 50%, var(--aurora-cyan) 100%);
@@ -361,14 +257,14 @@
             padding: 14px 40px;
             border-radius: 30px;
             font-weight: 500;
-            box-shadow: 0 4px 20px rgba(45, 212, 191, 0.4), 0 0 40px rgba(45, 212, 191, 0.2);
+            box-shadow: 0 4px 20px rgba(45,212,191,0.4);
             transition: all 0.4s ease;
             animation: auroraGlow 4s ease-in-out infinite;
             border: none;
             cursor: pointer;
         }
 
-        .btn-aurora:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 8px 30px rgba(45, 212, 191, 0.5), 0 0 60px rgba(45, 212, 191, 0.3); }
+        .btn-aurora:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 8px 30px rgba(45,212,191,0.5); }
 
         @keyframes auroraGlow {
             0%, 100% { background-position: 0% 50%; }
@@ -389,15 +285,15 @@
 
         .btn-ghost {
             background: transparent;
-            color: rgba(255, 255, 255, 0.7);
+            color: rgba(255,255,255,0.7);
             padding: 10px 24px;
             border-radius: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(255,255,255,0.3);
             transition: all 0.3s ease;
             cursor: pointer;
         }
 
-        .btn-ghost:hover { background: rgba(255, 255, 255, 0.1); color: white; border-color: rgba(255, 255, 255, 0.5); }
+        .btn-ghost:hover { background: rgba(255,255,255,0.1); color: white; }
 
         .btn-danger {
             background: linear-gradient(135deg, #ef5350, #c62828);
@@ -409,7 +305,7 @@
             cursor: pointer;
         }
 
-        .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(198, 40, 40, 0.3); }
+        .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(198,40,40,0.3); }
 
         .choice-btn {
             background: var(--paper);
@@ -426,14 +322,13 @@
         .entry-card {
             background: var(--paper);
             border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(45, 106, 159, 0.1);
+            box-shadow: 0 4px 15px rgba(45,106,159,0.1);
             transition: all 0.3s ease;
             cursor: pointer;
         }
 
-        .entry-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(45, 106, 159, 0.15); }
+        .entry-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(45,106,159,0.15); }
         .entry-card.own-entry { border: 2px solid var(--sky-medium); }
-        .entry-card.own-entry:hover { border-color: var(--sky-blue); }
 
         .page { display: none; min-height: 100vh; }
         .page.active { display: block; }
@@ -444,7 +339,7 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(13, 45, 66, 0.5);
+            background: rgba(13,45,66,0.5);
             backdrop-filter: blur(5px);
             z-index: 100;
             align-items: center;
@@ -456,13 +351,12 @@
 
         .score-popup {
             position: fixed;
-            top: 50%;
-            left: 50%;
+            top: 50%; left: 50%;
             transform: translate(-50%, -50%);
             background: var(--paper);
             padding: 30px 40px;
             border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(45, 106, 159, 0.3);
+            box-shadow: 0 20px 60px rgba(45,106,159,0.3);
             z-index: 200;
             display: none;
             text-align: center;
@@ -484,8 +378,7 @@
         }
 
         .profile-avatar {
-            width: 80px;
-            height: 80px;
+            width: 80px; height: 80px;
             border-radius: 50%;
             background: linear-gradient(135deg, var(--sky-medium) 0%, var(--sky-blue) 100%);
             display: flex;
@@ -494,7 +387,7 @@
             font-size: 32px;
             color: white;
             border: 3px solid white;
-            box-shadow: 0 4px 15px rgba(45, 106, 159, 0.2);
+            box-shadow: 0 4px 15px rgba(45,106,159,0.2);
         }
 
         .delete-entry-btn { opacity: 0; transition: opacity 0.3s ease; }
@@ -507,10 +400,10 @@
         }
 
         .login-card {
-            background: rgba(254, 252, 243, 0.95);
+            background: rgba(254,252,243,0.95);
             backdrop-filter: blur(20px);
-            border: 1px solid rgba(45, 212, 191, 0.2);
-            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4), 0 0 100px rgba(45, 212, 191, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(45,212,191,0.2);
+            box-shadow: 0 25px 80px rgba(0,0,0,0.4);
             position: relative;
         }
 
@@ -526,24 +419,23 @@
         }
 
         .input-aurora {
-            background: rgba(232, 244, 252, 0.8);
+            background: rgba(232,244,252,0.8);
             border: 2px solid transparent;
             border-radius: 15px;
             transition: all 0.3s ease;
         }
 
-        .input-aurora:focus-within { border-color: var(--aurora-teal); box-shadow: 0 0 20px rgba(45, 212, 191, 0.2); background: white; }
+        .input-aurora:focus-within { border-color: var(--aurora-teal); box-shadow: 0 0 20px rgba(45,212,191,0.2); background: white; }
 
         .welcome-back-card {
-            background: rgba(255, 255, 255, 0.08);
+            background: rgba(255,255,255,0.08);
             backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255,255,255,0.15);
+            box-shadow: 0 25px 80px rgba(0,0,0,0.3);
         }
 
         .avatar-large {
-            width: 100px;
-            height: 100px;
+            width: 100px; height: 100px;
             border-radius: 50%;
             background: linear-gradient(135deg, var(--aurora-teal), var(--aurora-blue));
             display: flex;
@@ -551,77 +443,85 @@
             justify-content: center;
             font-size: 42px;
             color: white;
-            border: 4px solid rgba(255, 255, 255, 0.3);
-            box-shadow: 0 0 40px rgba(45, 212, 191, 0.5);
+            border: 4px solid rgba(255,255,255,0.3);
+            box-shadow: 0 0 40px rgba(45,212,191,0.5);
         }
 
-        /* Answer review styles */
-        .answer-item {
-            padding: 12px 16px;
-            border-radius: 12px;
-            margin-bottom: 8px;
-            text-align: left;
-        }
+        .answer-item { padding: 12px 16px; border-radius: 12px; margin-bottom: 8px; text-align: left; }
+        .answer-correct { background: #d1fae5; border: 2px solid var(--correct-green); }
+        .answer-wrong { background: #fee2e2; border: 2px solid var(--wrong-red); }
 
-        .answer-correct {
-            background: #d1fae5;
-            border: 2px solid var(--correct-green);
-        }
-
-        .answer-wrong {
-            background: #fee2e2;
-            border: 2px solid var(--wrong-red);
-        }
-
-        .correct-badge {
-            display: inline-block;
-            padding: 2px 10px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 500;
-        }
-
+        .correct-badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; }
         .badge-correct { background: var(--correct-green); color: white; }
         .badge-wrong { background: var(--wrong-red); color: white; }
 
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--ink-dark);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 14px;
+            z-index: 300;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .toast.show { opacity: 1; }
+        .toast.success { background: var(--correct-green); }
+        .toast.error { background: var(--wrong-red); }
+
+        /* Demo Mode Banner */
+        .demo-banner {
+            background: linear-gradient(90deg, #fbbf24, #f59e0b);
+            color: #78350f;
+            padding: 8px 16px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
         @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+            *, *::before, *::after { animation-duration: 0.01ms !important; }
         }
     </style>
 </head>
 <body class="overflow-x-hidden">
 
+    <!-- Demo Mode Banner -->
+    <div id="demo-banner" class="demo-banner hidden">
+        โหมดทดสอบ: ข้อมูลเก็บในเครื่องเท่านั้น จะไม่แชร์ให้คนอื่น 
+        <a href="#" onclick="alert('ใส่ Firebase Config ในโค้ดเพื่อเปิดใช้งานแชร์ข้อมูล')" style="text-decoration: underline; margin-left: 8px;">เรียนรู้เพิ่มเติม</a>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
     <!-- Page 0: Welcome Page -->
     <div id="page-welcome" class="page active night-sky">
         <div class="aurora-container">
-            <div class="aurora">
-                <div class="aurora-wave aurora-wave-1"></div>
-                <div class="aurora-wave aurora-wave-2"></div>
-                <div class="aurora-wave aurora-wave-3"></div>
-            </div>
-            <div class="aurora-curtain" style="left: 15%; animation-delay: 0s;"></div>
-            <div class="aurora-curtain" style="left: 25%; animation-delay: -2s;"></div>
-            <div class="aurora-curtain" style="left: 35%; animation-delay: -4s;"></div>
-            <div class="aurora-curtain" style="left: 45%; animation-delay: -1s;"></div>
-            <div class="aurora-curtain" style="left: 55%; animation-delay: -3s;"></div>
-            <div class="aurora-curtain" style="left: 65%; animation-delay: -5s;"></div>
-            <div class="aurora-curtain" style="left: 75%; animation-delay: -2.5s;"></div>
-            <div class="aurora-curtain" style="left: 85%; animation-delay: -4.5s;"></div>
+            <div class="aurora-wave aurora-wave-1"></div>
+            <div class="aurora-wave aurora-wave-2"></div>
+            <div class="aurora-wave aurora-wave-3"></div>
+            <div class="aurora-curtain" style="left: 15%;"></div>
+            <div class="aurora-curtain" style="left: 35%; animation-delay: -3s;"></div>
+            <div class="aurora-curtain" style="left: 55%; animation-delay: -5s;"></div>
+            <div class="aurora-curtain" style="left: 75%; animation-delay: -2s;"></div>
         </div>
 
         <div class="stars-container" id="stars-container"></div>
-
-        <div class="shooting-star" style="top: 20%; left: 10%; animation-delay: 0s;"></div>
+        <div class="shooting-star" style="top: 20%; left: 10%;"></div>
         <div class="shooting-star" style="top: 35%; left: 60%; animation-delay: -3s;"></div>
-        <div class="shooting-star" style="top: 15%; left: 40%; animation-delay: -5s;"></div>
 
         <div class="min-h-screen flex flex-col items-center justify-center px-4 relative z-10">
             
             <div id="welcome-default" class="text-center animate-fadeInUp">
-                <h1 class="font-handwrite text-5xl md:text-7xl mb-4 text-white" style="text-shadow: 0 0 40px rgba(45, 212, 191, 0.5);">
+                <h1 class="font-handwrite text-5xl md:text-7xl mb-4 text-white" style="text-shadow: 0 0 40px rgba(45,212,191,0.5);">
                     สมุดบันทึกความทรงจำ
                 </h1>
-                <h2 class="font-handwrite text-3xl md:text-5xl mb-2" style="color: var(--aurora-cyan); text-shadow: 0 0 30px rgba(34, 211, 238, 0.6);">
+                <h2 class="font-handwrite text-3xl md:text-5xl mb-2" style="color: var(--aurora-cyan); text-shadow: 0 0 30px rgba(34,211,238,0.6);">
                     ของ ANAS
                 </h2>
                 <p class="text-lg mt-6 mb-12 text-white/70">
@@ -636,28 +536,17 @@
             <div id="welcome-back" class="hidden text-center animate-fadeInUp">
                 <div class="welcome-back-card rounded-3xl p-8 md:p-12 max-w-md mx-auto">
                     <div class="avatar-large mx-auto mb-6" id="welcome-avatar">?</div>
-                    <h2 class="font-handwrite text-3xl md:text-4xl mb-2 text-white">
-                        สวัสดีอีกครั้ง
-                    </h2>
-                    <p class="font-handwrite text-2xl mb-6" style="color: var(--aurora-cyan);" id="welcome-back-name">
-                        ชื่อผู้ใช้
-                    </p>
-                    <p class="text-white/60 mb-8">
-                        พร้อมเขียนบันทึกต่อหรือยัง?
-                    </p>
+                    <h2 class="font-handwrite text-3xl md:text-4xl mb-2 text-white">สวัสดีอีกครั้ง</h2>
+                    <p class="font-handwrite text-2xl mb-6" style="color: var(--aurora-cyan);" id="welcome-back-name">ชื่อผู้ใช้</p>
+                    <p class="text-white/60 mb-8">พร้อมเขียนบันทึกต่อหรือยัง?</p>
                     
-                    <button onclick="goToMainDirect()" class="btn-aurora w-full text-lg mb-3">
-                        เข้าสู่สมุดบันทึก
-                    </button>
-                    
-                    <button onclick="logout()" class="btn-ghost w-full">
-                        ออกจากระบบ
-                    </button>
+                    <button onclick="goToMainDirect()" class="btn-aurora w-full text-lg mb-3">เข้าสู่สมุดบันทึก</button>
+                    <button onclick="logout()" class="btn-ghost w-full">ออกจากระบบ</button>
                 </div>
             </div>
 
             <div class="absolute top-10 right-10 md:top-20 md:right-20">
-                <div class="w-16 h-16 md:w-24 md:h-24 rounded-full" style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); box-shadow: 0 0 60px 20px rgba(253, 230, 138, 0.3);"></div>
+                <div class="w-16 h-16 md:w-24 md:h-24 rounded-full" style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); box-shadow: 0 0 60px 20px rgba(253,230,138,0.3);"></div>
             </div>
         </div>
     </div>
@@ -665,56 +554,34 @@
     <!-- Page 1: Login Page -->
     <div id="page-login" class="page login-page-bg">
         <div class="aurora-container" style="height: 50%; opacity: 0.5;">
-            <div class="aurora">
-                <div class="aurora-wave aurora-wave-1"></div>
-                <div class="aurora-wave aurora-wave-2"></div>
-            </div>
+            <div class="aurora-wave aurora-wave-1"></div>
+            <div class="aurora-wave aurora-wave-2"></div>
         </div>
-
         <div class="stars-container" id="stars-container-login"></div>
 
         <div class="min-h-screen flex items-center justify-center px-4 py-8 relative z-10">
             <div class="login-card notebook-border spiral-binding rounded-3xl p-8 md:p-12 w-full max-w-md animate-scaleIn">
                 <div class="pl-8">
                     <div class="text-center mb-8">
-                        <div class="w-20 h-20 mx-auto mb-4 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, var(--aurora-teal), var(--aurora-blue)); box-shadow: 0 0 30px rgba(45, 212, 191, 0.4);">
+                        <div class="w-20 h-20 mx-auto mb-4 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, var(--aurora-teal), var(--aurora-blue)); box-shadow: 0 0 30px rgba(45,212,191,0.4);">
                             <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
                                 <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
                                 <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-                                <line x1="8" y1="7" x2="16" y2="7"/>
-                                <line x1="8" y1="11" x2="14" y2="11"/>
                             </svg>
                         </div>
-                        <h2 class="font-handwrite text-3xl md:text-4xl mb-2" style="color: var(--ink-dark);">
-                            สมุดบันทึกความทรงจำ
-                        </h2>
-                        <p class="font-handwrite text-xl" style="color: var(--sky-deep);">
-                            ยินดีต้อนรับ
-                        </p>
+                        <h2 class="font-handwrite text-3xl md:text-4xl mb-2" style="color: var(--ink-dark);">สมุดบันทึกความทรงจำ</h2>
+                        <p class="font-handwrite text-xl" style="color: var(--sky-deep);">ยินดีต้อนรับ</p>
                     </div>
                     
                     <div class="mb-6">
-                        <label class="block mb-3 font-medium text-center" style="color: var(--ink-blue);">
-                            ใครเป็นคนเขียน?
-                        </label>
+                        <label class="block mb-3 font-medium text-center" style="color: var(--ink-blue);">ใครเป็นคนเขียน?</label>
                         <div class="input-aurora p-4">
-                            <input 
-                                type="text" 
-                                id="writer-name" 
-                                placeholder="พิมพ์ชื่อของคุณที่นี่..."
-                                class="w-full bg-transparent outline-none"
-                                style="color: var(--ink-dark);"
-                            >
+                            <input type="text" id="writer-name" placeholder="พิมพ์ชื่อของคุณที่นี่..." class="w-full bg-transparent outline-none" style="color: var(--ink-dark);">
                         </div>
                     </div>
 
-                    <button onclick="processLogin()" class="btn-aurora w-full text-lg mb-4">
-                        เข้าสู่สมุดบันทึก
-                    </button>
-
-                    <button onclick="showPage('page-welcome')" class="btn-secondary w-full">
-                        ย้อนกลับ
-                    </button>
+                    <button onclick="processLogin()" class="btn-aurora w-full text-lg mb-4">เข้าสู่สมุดบันทึก</button>
+                    <button onclick="showPage('page-welcome')" class="btn-secondary w-full">ย้อนกลับ</button>
                 </div>
             </div>
         </div>
@@ -738,16 +605,10 @@
                         พร้อมสำหรับทำแบบทดสอบ<br>
                         <span class="font-handwrite text-xl" style="color: var(--sky-deep);">This or That</span> หรือยัง?
                     </p>
-                    <p class="text-sm mb-8" style="color: var(--ink-blue); opacity: 0.7;">
-                        มาดูกันว่าคุณรู้จัก ANAS แค่ไหน!
-                    </p>
+                    <p class="text-sm mb-8" style="color: var(--ink-blue); opacity: 0.7;">มาดูกันว่าคุณรู้จัก ANAS แค่ไหน!</p>
 
-                    <button onclick="showPage('page-quiz')" class="btn-primary w-full text-lg mb-3">
-                        พร้อมแล้ว!
-                    </button>
-                    <button onclick="skipQuiz()" class="btn-secondary w-full">
-                        ข้ามไปก่อน
-                    </button>
+                    <button onclick="showPage('page-quiz')" class="btn-primary w-full text-lg mb-3">พร้อมแล้ว!</button>
+                    <button onclick="skipQuiz()" class="btn-secondary w-full">ข้ามไปก่อน</button>
                 </div>
             </div>
         </div>
@@ -789,7 +650,7 @@
 
     <!-- Page 4: Main Page -->
     <div id="page-main" class="page daytime-bg">
-        <header class="sticky top-0 z-50 backdrop-blur-md" style="background: rgba(232, 244, 252, 0.9);">
+        <header class="sticky top-0 z-50 backdrop-blur-md" style="background: rgba(232,244,252,0.9);">
             <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
                 <div class="flex items-center gap-3 cursor-pointer" onclick="showModal('modal-profile')">
                     <div class="w-10 h-10 rounded-full flex items-center justify-center text-white text-lg font-bold" style="background: linear-gradient(135deg, var(--sky-medium), var(--sky-deep));" id="header-avatar">?</div>
@@ -810,7 +671,7 @@
             <div class="paper-bg rounded-2xl p-6 mb-6">
                 <h2 class="font-handwrite text-2xl mb-2" style="color: var(--ink-dark);">บันทึกของเพื่อนๆ</h2>
                 <p class="text-sm" style="color: var(--ink-blue); opacity: 0.7;">
-                    ข้อความของคุณจะมีกรอบสีฟ้า สามารถกดเพื่ออ่านและแก้ไขได้
+                    ทุกคนเห็นรายชื่อผู้เขียน เจ้าของข้อความสามารถกดเข้าไปอ่านและแก้ไขได้
                 </p>
             </div>
 
@@ -851,7 +712,7 @@
                     <label class="block mb-2 text-sm font-medium" style="color: var(--ink-blue);">แนบรูปภาพ (ถ้าต้องการ)</label>
                     <input type="file" id="entry-image" accept="image/*" class="w-full text-sm" style="color: var(--ink-blue);">
                     <div id="image-preview" class="mt-3 hidden">
-                        <img id="preview-img" class="max-w-full h-auto rounded-lg max-h-48 object-cover" alt="ตัวอย่างรูปภาพ">
+                        <img id="preview-img" class="max-w-full h-auto rounded-lg max-h-48 object-cover" alt="Preview">
                         <button onclick="clearImage()" class="text-sm mt-2" style="color: var(--accent-coral);">ลบรูปภาพ</button>
                     </div>
                 </div>
@@ -886,7 +747,7 @@
                 </div>
 
                 <div id="view-image-container" class="mb-4 hidden">
-                    <img id="view-image" class="max-w-full h-auto rounded-lg" alt="รูปภาพที่แนบมา">
+                    <img id="view-image" class="max-w-full h-auto rounded-lg" alt="รูปภาพ">
                 </div>
 
                 <p class="text-sm" style="color: var(--ink-blue); opacity: 0.6;" id="view-date">วันที่:</p>
@@ -906,12 +767,10 @@
                 <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#c62828" stroke-width="2">
                     <polyline points="3 6 5 6 21 6"/>
                     <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                    <line x1="10" y1="11" x2="10" y2="17"/>
-                    <line x1="14" y1="11" x2="14" y2="17"/>
                 </svg>
             </div>
             <h3 class="font-handwrite text-2xl mb-2" style="color: var(--ink-dark);">ยืนยันการลบ</h3>
-            <p class="mb-6" style="color: var(--ink-blue);">คุณแน่ใจหรือไม่ที่จะลบข้อความนี้?<br>ข้อความจะถูกลบถาวร</p>
+            <p class="mb-6" style="color: var(--ink-blue);">คุณแน่ใจหรือไม่ที่จะลบข้อความนี้?</p>
             <div class="flex gap-3">
                 <button onclick="hideModal('modal-confirm-delete')" class="btn-secondary flex-1">ยกเลิก</button>
                 <button onclick="executeDelete()" class="btn-danger flex-1">ลบเลย</button>
@@ -932,10 +791,6 @@
                         <label class="block mb-2 text-sm font-medium" style="color: var(--ink-blue);">ชื่อ</label>
                         <input type="text" id="profile-name" class="w-full p-3 rounded-lg border-2" style="border-color: var(--sky-medium); background: var(--paper); color: var(--ink-dark);">
                     </div>
-                    <div>
-                        <label class="block mb-2 text-sm font-medium" style="color: var(--ink-blue);">ข้อความแนะนำตัว</label>
-                        <textarea id="profile-bio" rows="2" class="w-full p-3 rounded-lg border-2" style="border-color: var(--sky-medium); background: var(--paper); color: var(--ink-dark);" placeholder="แนะนำตัวสั้นๆ..."></textarea>
-                    </div>
                 </div>
                 <div class="flex gap-3 mt-6">
                     <button onclick="hideModal('modal-profile')" class="btn-secondary flex-1">ยกเลิก</button>
@@ -945,22 +800,180 @@
         </div>
     </div>
 
-    <!-- Score/Answer Review Popup -->
+    <!-- Score Popup -->
     <div id="score-popup" class="score-popup">
         <div class="font-handwrite text-5xl mb-2" style="color: var(--sky-deep);" id="score-display">0/10</div>
         <p class="mb-4" style="color: var(--ink-blue);" id="score-message">คะแนนของคุณ</p>
-        
-        <!-- Answer Review Section -->
         <div class="text-left mb-6">
             <h4 class="font-handwrite text-xl mb-3" style="color: var(--ink-dark);">เฉลยคำตอบ</h4>
             <div id="answer-review" class="max-h-64 overflow-y-auto pr-2"></div>
         </div>
-        
         <button onclick="goToMain()" class="btn-primary">เริ่มเขียนบันทึก</button>
     </div>
 
     <script>
-        // ==================== DATA ====================
+        // ==================== FIREBASE CONFIG ====================
+        // ใส่ Config ของคุณที่นี่ (ถ้าไม่ใส่จะใช้โหมดทดสอบ)
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT.firebaseapp.com",
+            databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+            projectId: "YOUR_PROJECT",
+            storageBucket: "YOUR_PROJECT.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        // ==================== AUTO DETECT MODE ====================
+        const IS_DEMO_MODE = firebaseConfig.apiKey === "YOUR_API_KEY";
+        
+        let db = null;
+        let firebaseReady = false;
+        let entries = [];
+        let currentWriter = null;
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let currentViewingEntryId = null;
+        let currentViewingEntryIndex = null;
+        let pendingDeleteId = null;
+
+        const STORAGE_KEY = 'anas_journal_entries';
+
+        // Initialize
+        function initSystem() {
+            if (IS_DEMO_MODE) {
+                console.log('Demo Mode: Using localStorage');
+                document.getElementById('demo-banner').classList.remove('hidden');
+                loadFromLocal();
+            } else {
+                console.log('Firebase Mode');
+                document.getElementById('demo-banner').classList.add('hidden');
+                try {
+                    firebase.initializeApp(firebaseConfig);
+                    db = firebase.database();
+                    firebaseReady = true;
+                    listenFirebase();
+                } catch (e) {
+                    console.error('Firebase Error:', e);
+                    showToast('เชื่อม Firebase ล้มเหลว ใช้โหมดทดสอบ', 'error');
+                    loadFromLocal();
+                }
+            }
+        }
+
+        function loadFromLocal() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                entries = saved ? JSON.parse(saved) : [];
+            } catch { entries = []; }
+        }
+
+        function saveToLocal() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+        }
+
+        function listenFirebase() {
+            db.ref('entries').on('value', (snap) => {
+                const data = snap.val();
+                entries = data ? Object.values(data) : [];
+                entries.sort((a, b) => new Date(b.date) - new Date(a.date));
+                renderEntries();
+            });
+        }
+
+        // ==================== TOAST ====================
+        function showToast(msg, type = 'success') {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = 'toast show ' + type;
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        // ==================== INIT ====================
+        function init() {
+            userAnswers = new Array(10).fill(-1);
+            generateStars();
+            initSystem();
+            checkLogin();
+        }
+
+        function checkLogin() {
+            const saved = localStorage.getItem('anas_current_user');
+            if (saved) {
+                currentWriter = saved;
+                showWelcomeBack();
+            } else {
+                showDefaultWelcome();
+            }
+        }
+
+        function showWelcomeBack() {
+            document.getElementById('welcome-default').classList.add('hidden');
+            document.getElementById('welcome-back').classList.remove('hidden');
+            document.getElementById('welcome-avatar').textContent = currentWriter.charAt(0).toUpperCase();
+            document.getElementById('welcome-back-name').textContent = currentWriter;
+        }
+
+        function showDefaultWelcome() {
+            document.getElementById('welcome-default').classList.remove('hidden');
+            document.getElementById('welcome-back').classList.add('hidden');
+        }
+
+        function goToMainDirect() {
+            updateUI();
+            showPage('page-main');
+        }
+
+        function logout() {
+            localStorage.removeItem('anas_current_user');
+            currentWriter = null;
+            userAnswers = new Array(10).fill(-1);
+            showDefaultWelcome();
+            showPage('page-welcome');
+        }
+
+        function generateStars() {
+            ['stars-container', 'stars-container-login'].forEach(id => {
+                const c = document.getElementById(id);
+                if (!c) return;
+                c.innerHTML = '';
+                for (let i = 0; i < 100; i++) {
+                    const s = document.createElement('div');
+                    s.className = 'star star-tiny';
+                    s.style.left = Math.random() * 100 + '%';
+                    s.style.top = Math.random() * 70 + '%';
+                    c.appendChild(s);
+                }
+                for (let i = 0; i < 30; i++) {
+                    const s = document.createElement('div');
+                    s.className = 'star star-small';
+                    s.style.left = Math.random() * 100 + '%';
+                    s.style.top = Math.random() * 60 + '%';
+                    s.style.animationDelay = Math.random() * 3 + 's';
+                    c.appendChild(s);
+                }
+            });
+        }
+
+        // ==================== PAGE NAV ====================
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id)?.classList.add('active');
+            if (id === 'page-main') renderEntries();
+            if (id === 'page-quiz') renderQuestion();
+        }
+
+        // ==================== LOGIN ====================
+        function processLogin() {
+            const name = document.getElementById('writer-name').value.trim();
+            if (!name) { showToast('กรุณาพิมพ์ชื่อ', 'error'); return; }
+            currentWriter = name;
+            localStorage.setItem('anas_current_user', currentWriter);
+            updateUI();
+            showPage('page-quiz-ready');
+        }
+
+        // ==================== QUIZ ====================
         const quizQuestions = [
             { question: "ทะเล หรือ ภูเขา?", choices: ["ทะเล", "ภูเขา", "ทั้งสองอย่าง"], answer: 2 },
             { question: "อยู่บ้าน หรือ ออกไปเที่ยว?", choices: ["อยู่บ้าน", "ออกไปเที่ยว"], answer: 1 },
@@ -974,476 +987,202 @@
             { question: "กลางวัน หรือ กลางคืน?", choices: ["กลางวัน", "กลางคืน"], answer: 1 }
         ];
 
-        // ==================== STATE ====================
-        let currentWriter = null;
-        let currentQuestionIndex = 0;
-        let userAnswers = [];
-        let score = 0;
-        let currentViewingEntryId = null;
-        let entries = [];
-        let profiles = {};
-        let pendingDeleteId = null;
-        let hasDoneQuiz = false;
-
-        // ==================== INITIALIZATION ====================
-        function init() {
-            userAnswers = new Array(quizQuestions.length).fill(-1);
-            loadFromStorage();
-            generateStars();
-            checkExistingLogin();
-        }
-
-        function checkExistingLogin() {
-            const savedWriter = localStorage.getItem('currentWriter');
-            const savedQuizDone = localStorage.getItem('quizDone_' + savedWriter);
-            
-            if (savedWriter) {
-                currentWriter = savedWriter;
-                hasDoneQuiz = savedQuizDone === 'true';
-                showWelcomeBack();
-            } else {
-                showDefaultWelcome();
-            }
-        }
-
-        function showWelcomeBack() {
-            const welcomeDefault = document.getElementById('welcome-default');
-            const welcomeBack = document.getElementById('welcome-back');
-            const welcomeAvatar = document.getElementById('welcome-avatar');
-            const welcomeBackName = document.getElementById('welcome-back-name');
-            
-            if (welcomeDefault) welcomeDefault.classList.add('hidden');
-            if (welcomeBack) welcomeBack.classList.remove('hidden');
-            if (welcomeAvatar) welcomeAvatar.textContent = currentWriter.charAt(0).toUpperCase();
-            if (welcomeBackName) welcomeBackName.textContent = currentWriter;
-        }
-
-        function showDefaultWelcome() {
-            const welcomeDefault = document.getElementById('welcome-default');
-            const welcomeBack = document.getElementById('welcome-back');
-            
-            if (welcomeDefault) welcomeDefault.classList.remove('hidden');
-            if (welcomeBack) welcomeBack.classList.add('hidden');
-        }
-
-        function goToMainDirect() {
-            updateUI();
-            showPage('page-main');
-        }
-
-        function logout() {
-            localStorage.removeItem('currentWriter');
-            currentWriter = null;
-            hasDoneQuiz = false;
-            currentQuestionIndex = 0;
-            userAnswers = new Array(quizQuestions.length).fill(-1);
-            showDefaultWelcome();
-            showPage('page-welcome');
-        }
-
-        function generateStars() {
-            const containers = ['stars-container', 'stars-container-login'];
-            
-            containers.forEach(containerId => {
-                const container = document.getElementById(containerId);
-                if (!container) return;
-                container.innerHTML = '';
-                
-                for (let i = 0; i < 100; i++) {
-                    const star = document.createElement('div');
-                    star.className = 'star star-tiny';
-                    star.style.left = Math.random() * 100 + '%';
-                    star.style.top = Math.random() * 70 + '%';
-                    container.appendChild(star);
-                }
-                
-                for (let i = 0; i < 30; i++) {
-                    const star = document.createElement('div');
-                    star.className = 'star star-small';
-                    star.style.left = Math.random() * 100 + '%';
-                    star.style.top = Math.random() * 60 + '%';
-                    star.style.animationDelay = Math.random() * 3 + 's';
-                    container.appendChild(star);
-                }
-                
-                for (let i = 0; i < 15; i++) {
-                    const star = document.createElement('div');
-                    star.className = 'star star-medium';
-                    star.style.left = Math.random() * 100 + '%';
-                    star.style.top = Math.random() * 50 + '%';
-                    star.style.animationDelay = Math.random() * 2 + 's';
-                    container.appendChild(star);
-                }
-            });
-        }
-
-        function loadFromStorage() {
-            try {
-                const savedEntries = localStorage.getItem('journalEntries');
-                if (savedEntries) entries = JSON.parse(savedEntries);
-                
-                const savedProfiles = localStorage.getItem('journalProfiles');
-                if (savedProfiles) profiles = JSON.parse(savedProfiles);
-            } catch (e) {
-                console.error('Error loading from storage:', e);
-                entries = [];
-                profiles = {};
-            }
-        }
-
-        function saveToStorage() {
-            try {
-                localStorage.setItem('journalEntries', JSON.stringify(entries));
-                localStorage.setItem('journalProfiles', JSON.stringify(profiles));
-            } catch (e) {
-                console.error('Error saving to storage:', e);
-            }
-        }
-
-        // ==================== PAGE NAVIGATION ====================
-        function showPage(pageId) {
-            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
-            const targetPage = document.getElementById(pageId);
-            if (targetPage) targetPage.classList.add('active');
-            
-            if (pageId === 'page-main') renderEntries();
-            if (pageId === 'page-quiz') renderQuestion();
-        }
-
-        // ==================== LOGIN ====================
-        function processLogin() {
-            const nameInput = document.getElementById('writer-name');
-            const name = nameInput ? nameInput.value.trim() : '';
-            
-            if (!name) {
-                alert('กรุณาพิมพ์ชื่อของคุณ');
-                return;
-            }
-            
-            currentWriter = name;
-            localStorage.setItem('currentWriter', currentWriter);
-            
-            const savedQuizDone = localStorage.getItem('quizDone_' + currentWriter);
-            hasDoneQuiz = savedQuizDone === 'true';
-            
-            if (!profiles[currentWriter]) {
-                profiles[currentWriter] = { name: currentWriter, bio: '' };
-                saveToStorage();
-            }
-            
-            updateUI();
-            showPage('page-quiz-ready');
-        }
-
-        // ==================== QUIZ ====================
         function renderQuestion() {
             const q = quizQuestions[currentQuestionIndex];
-            const questionText = document.getElementById('question-text');
-            const quizProgress = document.getElementById('quiz-progress');
-            const progressBar = document.getElementById('progress-bar');
+            document.getElementById('question-text').textContent = q.question;
+            document.getElementById('quiz-progress').textContent = `ข้อ ${currentQuestionIndex + 1}/10`;
+            document.getElementById('progress-bar').style.width = `${(currentQuestionIndex + 1) * 10}%`;
             
-            if (questionText) questionText.textContent = q.question;
-            if (quizProgress) quizProgress.textContent = `ข้อ ${currentQuestionIndex + 1}/${quizQuestions.length}`;
-            if (progressBar) progressBar.style.width = `${((currentQuestionIndex + 1) / quizQuestions.length) * 100}%`;
-            
-            const container = document.getElementById('choices-container');
-            if (!container) return;
-            container.innerHTML = '';
-            
-            q.choices.forEach((choice, index) => {
+            const c = document.getElementById('choices-container');
+            c.innerHTML = '';
+            q.choices.forEach((ch, i) => {
                 const btn = document.createElement('button');
-                btn.className = 'choice-btn font-handwrite text-lg';
-                btn.textContent = choice;
-                if (userAnswers[currentQuestionIndex] === index) btn.classList.add('selected');
-                btn.onclick = () => selectAnswer(index);
-                container.appendChild(btn);
+                btn.className = 'choice-btn font-handwrite text-lg' + (userAnswers[currentQuestionIndex] === i ? ' selected' : '');
+                btn.textContent = ch;
+                btn.onclick = () => { userAnswers[currentQuestionIndex] = i; renderQuestion(); };
+                c.appendChild(btn);
             });
             
-            const btnPrev = document.getElementById('btn-prev');
-            const btnNext = document.getElementById('btn-next');
-            const btnFinish = document.getElementById('btn-finish');
-            
-            if (btnPrev) btnPrev.style.visibility = currentQuestionIndex > 0 ? 'visible' : 'hidden';
-            
-            if (currentQuestionIndex === quizQuestions.length - 1) {
-                if (btnNext) btnNext.style.display = 'none';
-                if (btnFinish) btnFinish.style.display = 'inline-block';
-            } else {
-                if (btnNext) btnNext.style.display = 'inline-block';
-                if (btnFinish) btnFinish.style.display = 'none';
-            }
+            document.getElementById('btn-prev').style.visibility = currentQuestionIndex > 0 ? 'visible' : 'hidden';
+            document.getElementById('btn-next').style.display = currentQuestionIndex < 9 ? 'inline-block' : 'none';
+            document.getElementById('btn-finish').style.display = currentQuestionIndex === 9 ? 'inline-block' : 'none';
         }
 
-        function selectAnswer(index) {
-            userAnswers[currentQuestionIndex] = index;
-            renderQuestion();
-        }
-
-        function nextQuestion() {
-            if (currentQuestionIndex < quizQuestions.length - 1) {
-                currentQuestionIndex++;
-                renderQuestion();
-            }
-        }
-
-        function prevQuestion() {
-            if (currentQuestionIndex > 0) {
-                currentQuestionIndex--;
-                renderQuestion();
-            }
-        }
+        function nextQuestion() { if (currentQuestionIndex < 9) { currentQuestionIndex++; renderQuestion(); } }
+        function prevQuestion() { if (currentQuestionIndex > 0) { currentQuestionIndex--; renderQuestion(); } }
 
         function finishQuiz() {
-            score = 0;
-            userAnswers.forEach((answer, index) => {
-                if (answer === quizQuestions[index].answer) score++;
-            });
+            let sc = 0;
+            userAnswers.forEach((a, i) => { if (a === quizQuestions[i].answer) sc++; });
             
-            localStorage.setItem('quizDone_' + currentWriter, 'true');
-            hasDoneQuiz = true;
+            document.getElementById('score-display').textContent = `${sc}/10`;
+            document.getElementById('score-message').textContent = sc >= 8 ? 'เก่งมาก!' : sc >= 5 ? 'ไม่เลวนะ!' : 'ลองใหม่นะ!';
             
-            const scoreDisplay = document.getElementById('score-display');
-            if (scoreDisplay) scoreDisplay.textContent = `${score}/10`;
-            
-            let message = '';
-            if (score >= 8) message = 'เก่งมาก! คุณรู้จัก ANAS ดีมาก!';
-            else if (score >= 5) message = 'ไม่เลวนะ! คุณรู้จัก ANAS พอสมควร';
-            else message = 'ลองใหม่อีกครั้งนะ!';
-            
-            const scoreMessage = document.getElementById('score-message');
-            if (scoreMessage) scoreMessage.textContent = message;
-            
-            // Generate answer review
-            generateAnswerReview();
-            
-            const scorePopup = document.getElementById('score-popup');
-            if (scorePopup) scorePopup.classList.add('active');
-        }
-
-        function generateAnswerReview() {
-            const container = document.getElementById('answer-review');
-            if (!container) return;
-            
-            container.innerHTML = '';
-            
-            quizQuestions.forEach((q, index) => {
-                const userAnswer = userAnswers[index];
-                const correctAnswer = q.answer;
-                const isCorrect = userAnswer === correctAnswer;
-                
+            const rev = document.getElementById('answer-review');
+            rev.innerHTML = '';
+            quizQuestions.forEach((q, i) => {
+                const ua = userAnswers[i];
+                const correct = q.answer;
+                const isOk = ua === correct;
                 const item = document.createElement('div');
-                item.className = `answer-item ${isCorrect ? 'answer-correct' : 'answer-wrong'}`;
-                
-                const userAnswerText = userAnswer >= 0 ? q.choices[userAnswer] : 'ไม่ได้ตอบ';
-                const correctAnswerText = q.choices[correctAnswer];
-                
+                item.className = 'answer-item ' + (isOk ? 'answer-correct' : 'answer-wrong');
                 item.innerHTML = `
-                    <div class="flex justify-between items-start mb-1">
-                        <span class="font-medium text-sm" style="color: var(--ink-dark);">ข้อ ${index + 1}: ${q.question}</span>
-                        <span class="correct-badge ${isCorrect ? 'badge-correct' : 'badge-wrong'}">${isCorrect ? 'ถูก' : 'ผิด'}</span>
+                    <div class="flex justify-between mb-1">
+                        <span class="text-sm font-medium">ข้อ ${i+1}: ${q.question}</span>
+                        <span class="correct-badge ${isOk ? 'badge-correct' : 'badge-wrong'}">${isOk ? 'ถูก' : 'ผิด'}</span>
                     </div>
-                    <div class="text-sm" style="color: var(--ink-blue);">
-                        <div>คุณตอบ: <span class="${isCorrect ? '' : 'text-red-500'}">${userAnswerText}</span></div>
-                        ${!isCorrect ? `<div>คำตอบที่ถูก: <span class="text-green-600 font-medium">${correctAnswerText}</span></div>` : ''}
+                    <div class="text-sm">
+                        <div>คุณตอบ: ${ua >= 0 ? q.choices[ua] : 'ไม่ได้ตอบ'}</div>
+                        ${!isOk ? `<div style="color: var(--correct-green);">ถูกต้อง: ${q.choices[correct]}</div>` : ''}
                     </div>
                 `;
-                
-                container.appendChild(item);
+                rev.appendChild(item);
             });
+            
+            document.getElementById('score-popup').classList.add('active');
         }
 
-        function skipQuiz() {
-            showPage('page-main');
-        }
-
-        function goToMain() {
-            const scorePopup = document.getElementById('score-popup');
-            if (scorePopup) scorePopup.classList.remove('active');
-            showPage('page-main');
-        }
+        function skipQuiz() { showPage('page-main'); }
+        function goToMain() { document.getElementById('score-popup').classList.remove('active'); showPage('page-main'); }
 
         // ==================== ENTRIES ====================
         function renderEntries() {
-            const container = document.getElementById('entries-list');
-            if (!container) return;
-            container.innerHTML = '';
+            const c = document.getElementById('entries-list');
+            c.innerHTML = '';
             
             if (entries.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-12" style="color: var(--ink-blue); opacity: 0.6;">
-                        <p class="font-handwrite text-xl">ยังไม่มีบันทึก</p>
-                        <p class="text-sm mt-2">เป็นคนแรกที่เขียนบันทึกกันเถอะ!</p>
-                    </div>
-                `;
+                c.innerHTML = `<div class="text-center py-12" style="color: var(--ink-blue); opacity: 0.6;">
+                    <p class="font-handwrite text-xl">ยังไม่มีบันทึก</p>
+                    <p class="text-sm mt-2">เป็นคนแรกที่เขียน!</p>
+                </div>`;
                 return;
             }
             
-            entries.forEach((entry, index) => {
-                // เช็คว่าเป็นข้อความของตัวเองหรือไม่ (เทียบชื่อแบบ case-insensitive)
-                const isOwner = currentWriter && entry.writer && 
-                    entry.writer.toLowerCase() === currentWriter.toLowerCase();
-                
+            entries.forEach((e, idx) => {
+                const isOwner = currentWriter && e.writer && e.writer.toLowerCase() === currentWriter.toLowerCase();
                 const card = document.createElement('div');
-                card.className = `entry-card p-5 flex items-center gap-4 relative ${isOwner ? 'own-entry' : ''}`;
+                card.className = 'entry-card p-5 flex items-center gap-4 relative' + (isOwner ? ' own-entry' : '');
                 
-                let cardContent = `
+                card.innerHTML = `
                     <div class="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg" style="background: linear-gradient(135deg, var(--sky-medium), var(--sky-deep));">
-                        ${entry.writer ? entry.writer.charAt(0).toUpperCase() : '?'}
+                        ${(e.writer || '?').charAt(0).toUpperCase()}
                     </div>
                     <div class="flex-1">
-                        <p class="font-handwrite text-lg" style="color: var(--ink-dark);">${entry.writer || 'ไม่ทราบชื่อ'}</p>
-                        <p class="text-sm" style="color: var(--ink-blue); opacity: 0.6;">${formatDate(entry.date)}</p>
+                        <p class="font-handwrite text-lg" style="color: var(--ink-dark);">${e.writer || 'ไม่ทราบชื่อ'}</p>
+                        <p class="text-sm" style="color: var(--ink-blue); opacity: 0.6;">${formatDate(e.date)}</p>
                     </div>
-                `;
-                
-                if (isOwner) {
-                    // เจ้าของข้อความ - สามารถอ่าน แก้ไข ลบได้
-                    cardContent += `
-                        <button onclick="event.stopPropagation(); quickDeleteEntry(${index})" class="delete-entry-btn p-2 rounded-full hover:bg-red-50 transition-all" style="color: #c62828;" title="ลบข้อความ">
+                    ${isOwner ? `
+                        <button onclick="event.stopPropagation(); quickDelete('${e.id}')" class="delete-entry-btn p-2 rounded-full hover:bg-red-50" style="color: #c62828;">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="3 6 5 6 21 6"/>
-                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
                             </svg>
                         </button>
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--sky-deep)" stroke-width="2">
-                            <polyline points="9 18 15 12 9 6"/>
-                        </svg>
-                    `;
-                    card.onclick = () => viewEntry(index);
-                } else {
-                    // คนอื่น - แสดงไอคอนล็อค แต่ยังสามารถดูได้ว่ามีข้อความอยู่
-                    cardContent += `
-                        <div class="text-xs px-3 py-1 rounded-full" style="background: var(--sky-light); color: var(--ink-blue);">
-                            ของเพื่อน
-                        </div>
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--ink-blue)" stroke-width="2" opacity="0.4">
-                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                        </svg>
-                    `;
-                    card.style.cursor = 'default';
-                    card.title = 'ข้อความนี้เป็นของเพื่อน ไม่สามารถอ่านได้';
-                }
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--sky-deep)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                    ` : `
+                        <div class="text-xs px-3 py-1 rounded-full" style="background: var(--sky-light); color: var(--ink-blue);">ส่วนตัว</div>
+                    `}
+                `;
                 
-                card.innerHTML = cardContent;
-                container.appendChild(card);
+                if (isOwner) card.onclick = () => viewEntry(idx);
+                c.appendChild(card);
             });
         }
 
-        function showModal(modalId) {
-            const modal = document.getElementById(modalId);
-            if (modal) modal.classList.add('active');
-            
-            if (modalId === 'modal-profile' && currentWriter) {
-                const profile = profiles[currentWriter] || { name: currentWriter, bio: '' };
-                const profileName = document.getElementById('profile-name');
-                const profileBio = document.getElementById('profile-bio');
-                const profileAvatar = document.getElementById('profile-avatar');
-                
-                if (profileName) profileName.value = profile.name;
-                if (profileBio) profileBio.value = profile.bio || '';
-                if (profileAvatar) profileAvatar.textContent = profile.name.charAt(0).toUpperCase();
+        function showModal(id) {
+            document.getElementById(id)?.classList.add('active');
+            if (id === 'modal-profile') {
+                document.getElementById('profile-name').value = currentWriter || '';
+                document.getElementById('profile-avatar').textContent = (currentWriter || '?').charAt(0).toUpperCase();
             }
         }
 
-        function hideModal(modalId) {
-            const modal = document.getElementById(modalId);
-            if (modal) modal.classList.remove('active');
-            
-            if (modalId === 'modal-write') {
-                const entryContent = document.getElementById('entry-content');
-                const entryImage = document.getElementById('entry-image');
-                if (entryContent) entryContent.value = '';
-                if (entryImage) entryImage.value = '';
-                clearImage();
+        function hideModal(id) {
+            document.getElementById(id)?.classList.remove('active');
+            if (id === 'modal-write') {
+                document.getElementById('entry-content').value = '';
+                document.getElementById('entry-image').value = '';
+                document.getElementById('image-preview').classList.add('hidden');
             }
         }
 
         function saveEntry() {
-            const contentEl = document.getElementById('entry-content');
-            const imageEl = document.getElementById('entry-image');
+            if (!currentWriter) { showToast('กรุณาเข้าสู่ระบบ', 'error'); return; }
             
-            const content = contentEl ? contentEl.value.trim() : '';
-            const imageFile = imageEl && imageEl.files ? imageEl.files[0] : null;
+            const content = document.getElementById('entry-content').value.trim();
+            const imgFile = document.getElementById('entry-image').files?.[0];
             
-            if (!content && !imageFile) {
-                alert('กรุณาเขียนข้อความหรือแนบรูปภาพ');
-                return;
-            }
+            if (!content && !imgFile) { showToast('กรุณาเขียนข้อความ', 'error'); return; }
             
             const entry = {
-                id: Date.now(),
+                id: Date.now() + '_' + Math.random().toString(36).substr(2, 9),
                 writer: currentWriter,
                 content: content,
                 image: null,
                 date: new Date().toISOString()
             };
             
-            if (imageFile) {
+            if (imgFile) {
                 const reader = new FileReader();
-                reader.onload = function(e) {
+                reader.onload = (e) => {
                     entry.image = e.target.result;
-                    entries.unshift(entry);
-                    saveToStorage();
-                    hideModal('modal-write');
-                    renderEntries();
+                    performSave(entry);
                 };
-                reader.readAsDataURL(imageFile);
+                reader.readAsDataURL(imgFile);
             } else {
-                entries.unshift(entry);
-                saveToStorage();
-                hideModal('modal-write');
-                renderEntries();
+                performSave(entry);
             }
         }
 
-        function viewEntry(index) {
-            if (index < 0 || index >= entries.length) return;
-            
-            const entry = entries[index];
-            currentViewingEntryId = index;
-            
-            const viewAvatar = document.getElementById('view-avatar');
-            const viewName = document.getElementById('view-name');
-            const viewContent = document.getElementById('view-content');
-            const viewDate = document.getElementById('view-date');
-            const imageContainer = document.getElementById('view-image-container');
-            const viewImage = document.getElementById('view-image');
-            const viewActions = document.getElementById('view-actions');
-            
-            if (viewAvatar) viewAvatar.textContent = entry.writer ? entry.writer.charAt(0).toUpperCase() : '?';
-            if (viewName) viewName.textContent = entry.writer || 'ไม่ทราบชื่อ';
-            if (viewContent) viewContent.textContent = entry.content || '(ไม่มีข้อความ)';
-            if (viewDate) viewDate.textContent = 'วันที่: ' + formatDate(entry.date);
-            
-            if (entry.image) {
-                if (viewImage) viewImage.src = entry.image;
-                if (imageContainer) imageContainer.classList.remove('hidden');
+        function performSave(entry) {
+            if (IS_DEMO_MODE || !firebaseReady) {
+                // Save to localStorage
+                entries.unshift(entry);
+                saveToLocal();
+                showToast('บันทึกสำเร็จ! (โหมดทดสอบ)');
+                hideModal('modal-write');
+                renderEntries();
             } else {
-                if (imageContainer) imageContainer.classList.add('hidden');
+                // Save to Firebase
+                db.ref('entries/' + entry.id).set(entry)
+                    .then(() => {
+                        showToast('บันทึกสำเร็จ!');
+                        hideModal('modal-write');
+                    })
+                    .catch((e) => {
+                        console.error(e);
+                        showToast('บันทึกล้มเหลว: ' + e.message, 'error');
+                    });
             }
+        }
+
+        function viewEntry(idx) {
+            const e = entries[idx];
+            if (!e) return;
+            currentViewingEntryId = e.id;
+            currentViewingEntryIndex = idx;
             
-            const isOwner = currentWriter && entry.writer && 
-                entry.writer.toLowerCase() === currentWriter.toLowerCase();
-            if (viewActions) viewActions.style.display = isOwner ? 'flex' : 'none';
+            document.getElementById('view-avatar').textContent = (e.writer || '?').charAt(0).toUpperCase();
+            document.getElementById('view-name').textContent = e.writer || 'ไม่ทราบชื่อ';
+            document.getElementById('view-content').textContent = e.content || '(ไม่มีข้อความ)';
+            document.getElementById('view-date').textContent = 'วันที่: ' + formatDate(e.date);
+            
+            if (e.image) {
+                document.getElementById('view-image').src = e.image;
+                document.getElementById('view-image-container').classList.remove('hidden');
+            } else {
+                document.getElementById('view-image-container').classList.add('hidden');
+            }
             
             showModal('modal-view');
         }
 
         function editEntry() {
-            if (currentViewingEntryId === null || currentViewingEntryId < 0 || currentViewingEntryId >= entries.length) return;
-            
-            const entry = entries[currentViewingEntryId];
+            const e = entries[currentViewingEntryIndex];
+            if (!e) return;
             hideModal('modal-view');
-            
-            const entryContent = document.getElementById('entry-content');
-            if (entryContent) entryContent.value = entry.content;
-            
+            document.getElementById('entry-content').value = e.content || '';
             showModal('modal-write');
-            
-            entries.splice(currentViewingEntryId, 1);
-            currentViewingEntryId = null;
-            saveToStorage();
+            performDelete(e.id);
         }
 
         function confirmDeleteEntry() {
@@ -1452,103 +1191,89 @@
             showModal('modal-confirm-delete');
         }
 
-        function quickDeleteEntry(index) {
-            pendingDeleteId = index;
+        function quickDelete(id) {
+            pendingDeleteId = id;
             showModal('modal-confirm-delete');
         }
 
         function executeDelete() {
-            if (pendingDeleteId !== null && pendingDeleteId >= 0 && pendingDeleteId < entries.length) {
-                entries.splice(pendingDeleteId, 1);
-                saveToStorage();
+            if (pendingDeleteId) {
+                performDelete(pendingDeleteId);
                 pendingDeleteId = null;
-                currentViewingEntryId = null;
             }
             hideModal('modal-confirm-delete');
-            renderEntries();
+        }
+
+        function performDelete(id) {
+            if (IS_DEMO_MODE || !firebaseReady) {
+                entries = entries.filter(e => e.id !== id);
+                saveToLocal();
+                renderEntries();
+                showToast('ลบสำเร็จ');
+            } else {
+                db.ref('entries/' + id).remove()
+                    .then(() => showToast('ลบสำเร็จ'))
+                    .catch((e) => showToast('ลบล้มเหลว', 'error'));
+            }
         }
 
         function clearImage() {
-            const entryImage = document.getElementById('entry-image');
-            const imagePreview = document.getElementById('image-preview');
-            if (entryImage) entryImage.value = '';
-            if (imagePreview) imagePreview.classList.add('hidden');
+            document.getElementById('entry-image').value = '';
+            document.getElementById('image-preview').classList.add('hidden');
         }
 
-        // Image preview
-        const entryImageInput = document.getElementById('entry-image');
-        if (entryImageInput) {
-            entryImageInput.addEventListener('change', function(e) {
-                const file = e.target.files ? e.target.files[0] : null;
-                if (file) {
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
-                        const previewImg = document.getElementById('preview-img');
-                        const imagePreview = document.getElementById('image-preview');
-                        if (previewImg) previewImg.src = e.target.result;
-                        if (imagePreview) imagePreview.classList.remove('hidden');
-                    };
-                    reader.readAsDataURL(file);
-                }
-            });
-        }
+        document.getElementById('entry-image')?.addEventListener('change', function(e) {
+            const file = e.target.files?.[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    document.getElementById('preview-img').src = ev.target.result;
+                    document.getElementById('image-preview').classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
 
         // ==================== PROFILE ====================
         function saveProfile() {
-            const profileNameEl = document.getElementById('profile-name');
-            const profileBioEl = document.getElementById('profile-bio');
-            
-            const name = profileNameEl ? profileNameEl.value.trim() : '';
-            const bio = profileBioEl ? profileBioEl.value.trim() : '';
-            
-            if (!name) {
-                alert('กรุณากรอกชื่อ');
-                return;
-            }
+            const name = document.getElementById('profile-name').value.trim();
+            if (!name) { showToast('กรุณากรอกชื่อ', 'error'); return; }
             
             const oldName = currentWriter;
+            currentWriter = name;
+            localStorage.setItem('anas_current_user', name);
             
-            profiles[currentWriter] = { name: name, bio: bio };
-            
-            // Update entries with old name
-            entries.forEach(entry => {
-                if (entry.writer && entry.writer.toLowerCase() === oldName.toLowerCase()) {
-                    entry.writer = name;
+            // Update entries
+            entries.forEach(e => {
+                if (e.writer?.toLowerCase() === oldName.toLowerCase()) {
+                    e.writer = name;
+                    if (!IS_DEMO_MODE && firebaseReady) {
+                        db.ref('entries/' + e.id + '/writer').set(name);
+                    }
                 }
             });
             
-            currentWriter = name;
-            localStorage.setItem('currentWriter', currentWriter);
+            if (IS_DEMO_MODE) saveToLocal();
             
-            saveToStorage();
             updateUI();
             hideModal('modal-profile');
+            showToast('บันทึกโปรไฟล์สำเร็จ');
         }
 
-        // ==================== UI HELPERS ====================
+        // ==================== UI ====================
         function updateUI() {
-            const name = currentWriter || 'ผู้เขียน';
-            const initial = name.charAt(0).toUpperCase();
-            
-            const readyName = document.getElementById('ready-name');
-            const readyAvatar = document.getElementById('ready-avatar');
-            const headerName = document.getElementById('header-name');
-            const headerAvatar = document.getElementById('header-avatar');
-            
-            if (readyName) readyName.textContent = name;
-            if (readyAvatar) readyAvatar.textContent = initial;
-            if (headerName) headerName.textContent = name;
-            if (headerAvatar) headerAvatar.textContent = initial;
+            const n = currentWriter || 'ผู้เขียน';
+            document.getElementById('ready-name').textContent = n;
+            document.getElementById('ready-avatar').textContent = n.charAt(0).toUpperCase();
+            document.getElementById('header-name').textContent = n;
+            document.getElementById('header-avatar').textContent = n.charAt(0).toUpperCase();
         }
 
-        function formatDate(dateString) {
+        function formatDate(d) {
+            if (!d) return '';
             try {
-                const date = new Date(dateString);
-                const options = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
-                return date.toLocaleDateString('th-TH', options);
-            } catch (e) {
-                return dateString;
-            }
+                return new Date(d).toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+            } catch { return d; }
         }
 
         // ==================== START ====================
